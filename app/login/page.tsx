@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import Link from "next/link";
 
 export default function Login() {
   const router = useRouter();
@@ -35,6 +36,9 @@ export default function Login() {
         <input name="password" type="password" placeholder="Contraseña" required
           className="border rounded p-2 bg-transparent" />
         <button className="bg-blue-600 text-white rounded p-2">Entrar</button>
+        <Link href="/olvide-contrasena" className="text-sm underline mt-4 inline-block">
+          Olvidé mi contraseña
+        </Link>
         {error && <p className="text-red-500 text-sm">{error}</p>}
       </form>
     </main>
