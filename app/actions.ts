@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getSession, getUsuario } from "@/lib/session";
 
 function leerCampos(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
@@ -48,11 +48,11 @@ export async function editarPost(id: string, formData: FormData) {
 }
 
 export async function borrarPost(id: string) {
-  const session = await getSession();
-  if (!session) redirect("/login");
+  const usuario = await getUsuario();
+  if (!usuario) redirect("/login");
 
   await prisma.post.deleteMany({
-    where: { id, authorId: session.user.id },
+    where: usuario.esAdmin ? { id } : { id, authorId: usuario.id },
   });
 
   revalidatePath("/");

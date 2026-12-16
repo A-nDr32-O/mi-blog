@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getUsuario } from "@/lib/session";
 import { borrarPost } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +19,9 @@ export default async function VerPost({
   });
   if (!post) notFound();
 
-  const session = await getSession();
-  const esDueno = session?.user.id === post.authorId;
+  const usuario = await getUsuario();
+  const esDueno = usuario?.id === post.authorId;
+  const puedeBorrar = esDueno || usuario?.esAdmin;
 
   return (
     <main className="max-w-2xl mx-auto p-8">
@@ -33,11 +34,17 @@ export default async function VerPost({
 
       <p className="mt-6 whitespace-pre-wrap">{post.content}</p>
 
-      {esDueno && (
+      {puedeBorrar && (
         <div className="mt-8 flex gap-4">
-          <Link href={`/posts/${post.id}/editar`} className="underline">Editar</Link>
+          {esDueno && (
+            <Link href={`/posts/${post.id}/editar`} className="underline">
+              Editar
+            </Link>
+          )}
           <form action={borrarPost.bind(null, post.id)}>
-            <button className="underline text-red-500">Borrar</button>
+            <button className="underline text-red-500">
+              Borrar{!esDueno && " (moderador)"}
+            </button>
           </form>
         </div>
       )}
