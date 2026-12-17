@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
+import { authClient } from "@/lib/auth-client";
 
 export default function Login() {
   const router = useRouter();
@@ -17,21 +17,26 @@ export default function Login() {
     const { error } = await authClient.signIn.email({
       email: String(datos.get("email")),
       password: String(datos.get("password")),
+      callbackURL: `${window.location.origin}/`,
     });
 
     if (error) {
-      setError(
-        error.status === 429
-          ? "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
-          : "Correo o contraseña incorrectos"
-      );
+      if (error.status === 429) {
+        setError("Demasiados intentos. Espera un minuto e inténtalo de nuevo.");
+      } else if (error.status === 403) {
+        setError(
+          "Debes verificar tu correo antes de entrar. Te enviamos un nuevo enlace: revisa tu bandeja y el spam."
+        );
+      } else {
+        setError("Correo o contraseña incorrectos");
+      }
       return;
     }
 
     router.push("/");
     router.refresh();
   }
-  
+
   return (
     <main className="max-w-md mx-auto p-8">
       <h1 className="text-2xl font-bold mb-4">Iniciar sesión</h1>
@@ -41,7 +46,7 @@ export default function Login() {
         <input name="password" type="password" placeholder="Contraseña" required
           className="border rounded p-2 bg-transparent" />
         <button className="bg-blue-600 text-white rounded p-2">Entrar</button>
-        <Link href="/olvide-contrasena" className="text-sm underline mt-4 inline-block">
+        <Link href="/olvide-contrasena" className="text-sm underline">
           Olvidé mi contraseña
         </Link>
         {error && <p className="text-red-500 text-sm">{error}</p>}

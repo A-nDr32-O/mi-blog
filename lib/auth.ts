@@ -8,6 +8,7 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
       await enviarCorreo({
         to: user.email,
@@ -17,11 +18,23 @@ export const auth = betterAuth({
     },
   },
 
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await enviarCorreo({
+        to: user.email,
+        subject: "Confirma tu correo en Mi Blog",
+        text: `Hola ${user.name},\n\nAbre este enlace para activar tu cuenta:\n${url}\n\nSi no creaste una cuenta, ignora este correo.`,
+      });
+    },
+  },
+
   rateLimit: {
     enabled: true,
     storage: "database",
-    window: 60, // segundos
-    max: 100, // peticiones por ventana, para todo lo demás
+    window: 60,
+    max: 100,
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 3600, max: 5 },

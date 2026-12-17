@@ -1,30 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
 export default function Registro() {
-  const router = useRouter();
   const [error, setError] = useState("");
+  const [correoEnviado, setCorreoEnviado] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     const datos = new FormData(e.currentTarget);
+    const email = String(datos.get("email"));
 
     const { error } = await authClient.signUp.email({
       name: String(datos.get("name")),
-      email: String(datos.get("email")),
+      email,
       password: String(datos.get("password")),
+      callbackURL: `${window.location.origin}/`,
     });
 
     if (error) {
-      setError(error.message ?? "No se pudo crear la cuenta");
+      setError(
+        error.status === 429
+          ? "Demasiados intentos. Inténtalo de nuevo más tarde."
+          : error.message ?? "No se pudo crear la cuenta"
+      );
       return;
     }
-    router.push("/");
-    router.refresh();
+
+    setCorreoEnviado(email);
+  }
+
+  if (correoEnviado) {
+    return (
+      <main className="max-w-md mx-auto p-8">
+        <h1 className="text-2xl font-bold mb-4">Revisa tu correo</h1>
+        <p>
+          Te enviamos un enlace de activación a <strong>{correoEnviado}</strong>.
+          Ábrelo para terminar el registro.
+        </p>
+        <p className="text-gray-400 text-sm mt-3">
+          Si no lo ves en unos minutos, mira también la carpeta de spam.
+        </p>
+        <Link href="/" className="underline text-sm mt-6 inline-block">
+          Volver al inicio
+        </Link>
+      </main>
+    );
   }
 
   return (
