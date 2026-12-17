@@ -20,13 +20,18 @@ export default function Login() {
     });
 
     if (error) {
-      setError("Correo o contraseña incorrectos");
+      setError(
+        error.status === 429
+          ? "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+          : "Correo o contraseña incorrectos"
+      );
       return;
     }
+
     router.push("/");
     router.refresh();
   }
-
+  
   return (
     <main className="max-w-md mx-auto p-8">
       <h1 className="text-2xl font-bold mb-4">Iniciar sesión</h1>
