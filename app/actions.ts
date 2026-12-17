@@ -81,3 +81,36 @@ export async function borrarPost(id: string) {
   revalidatePath("/");
   redirect("/");
 }
+
+export async function denunciarPost(postId: string, formData: FormData) {
+  const usuario = await getUsuario();
+  if (!usuario) redirect("/login");
+
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (reason.length < 3 || reason.length > 300) {
+    redirect(`/posts/${postId}?denuncia=invalida`);
+  }
+
+  const hoy = await prisma.report.count({
+    where: {
+      reporterId: usuario.id,
+      createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+    },
+  });
+  if (hoy >= 10) redirect(`/posts/${postId}?denuncia=limite`);
+
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { authorId: true },
+  });
+  if (!post) redirect("/");
+  if (post.authorId === usuario.id) redirect(`/posts/${postId}`);
+
+  await prisma.report.upsert({
+    where: { postId_reporterId: { postId, reporterId: usuario.id } },
+    create: { postId, reporterId: usuario.id, reason },
+    update: {},
+  });
+
+  redirect(`/posts/${postId}?denuncia=ok`);
+}

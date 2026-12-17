@@ -1,10 +1,13 @@
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { getUsuario } from "@/lib/session";
 import AuthBar from "@/components/AuthBar";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  const usuario = await getUsuario();
+
   const posts = await prisma.post.findMany({
     where: { published: true },
     orderBy: { createdAt: "desc" },
@@ -15,7 +18,7 @@ export default async function Home() {
     <main className="max-w-2xl mx-auto p-8">
       <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-bold">Mi Blog</h1>
-        <AuthBar />
+        <AuthBar esAdmin={usuario?.esAdmin ?? false} />
       </div>
 
       {posts.length === 0 && (

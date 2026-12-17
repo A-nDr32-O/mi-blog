@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-export default function AuthBar() {
+export default function AuthBar({ esAdmin = false }: { esAdmin?: boolean }) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
 
@@ -23,6 +23,7 @@ export default function AuthBar() {
     <div className="flex items-center gap-4 text-sm">
       <span>Hola, {session.user.name}</span>
       <Link href="/posts/nuevo" className="underline">Nuevo post</Link>
+      {esAdmin && <Link href="/admin" className="underline">Admin</Link>}
       <button
         onClick={async () => {
           await authClient.signOut();
