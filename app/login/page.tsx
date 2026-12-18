@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import BotonVolver from "@/components/BotonVolver";
 
 export default function Login() {
   const router = useRouter();
@@ -41,6 +42,7 @@ export default function Login() {
 
   return (
     <main className="panel card animar-entrada sm:p-8">
+      <BotonVolver className="mb-4" />
       <h1 className="mb-5 text-2xl font-bold text-marca-crema">Iniciar sesión</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <input name="email" type="email" placeholder="Correo" required

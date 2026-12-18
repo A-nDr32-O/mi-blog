@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getUsuario } from "@/lib/session";
 import { actualizarPerfil } from "@/app/actions";
+import BotonVolver from "@/components/BotonVolver";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +21,9 @@ export default async function EditarPerfil({
   });
 
   return (
-    <main className="mx-auto max-w-md px-4 py-8">
-      <h1 className="mb-4 text-2xl font-bold">Editar perfil</h1>
+    <main className="animar-entrada mx-auto max-w-md px-4 py-8">
+      <BotonVolver href={`/usuarios/${yo.id}`} texto="Volver a mi perfil" className="mb-4" />
+      <h1 className="mb-4 text-2xl font-bold text-marca-crema">Editar perfil</h1>
 
       {error === "invalido" && (
         <p className="mb-3 text-sm text-red-400">

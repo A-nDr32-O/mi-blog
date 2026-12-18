@@ -276,6 +276,28 @@ body::before {
   }
 }
 
+/* Brillo que recorre el hueco mientras la imagen se descarga */
+@keyframes destello-carga {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+.imagen-cargando {
+  background-image: linear-gradient(100deg, transparent 30%, color-mix(in oklab, var(--marca-azul) 22%, transparent) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: destello-carga 1.6s linear infinite;
+}
+
+/* Visor a pantalla completa */
+.visor-dialogo[open] {
+  animation: aparecer 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.visor-dialogo[open]::backdrop {
+  animation: aparecer-fondo 0.3s ease;
+}
+@keyframes aparecer-fondo {
+  from { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

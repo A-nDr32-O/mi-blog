@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
+import { urlImagen } from "@/lib/imagenes";
 import { getUsuario } from "@/lib/session";
+import BotonVolver from "@/components/BotonVolver";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,7 @@ export default async function Perfil({
           title: true,
           createdAt: true,
           _count: { select: { comments: true } },
+          image: { select: { id: true } },
         },
       },
       _count: { select: { comments: true } },
@@ -55,6 +58,7 @@ export default async function Perfil({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
+      <BotonVolver className="mb-4" />
       <div className="card animar-entrada flex items-start gap-4">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full avatar-marca text-xl font-bold">
           {perfil.name.charAt(0).toUpperCase()}
@@ -87,12 +91,30 @@ export default async function Perfil({
           <Link
             key={p.id}
             href={`/posts/${p.id}`}
-            className="card card-interactiva animar-entrada !py-3"
+            className="card card-interactiva animar-entrada group flex items-center gap-4 !p-3"
             style={{ "--i": Math.min(i + 1, 12) } as React.CSSProperties}
           >
-            <span className="font-medium">{p.title}</span>
-            <span className="ml-2 text-sm text-neutral-500">
-              {p.createdAt.toLocaleDateString("es-CO")} · {p._count.comments} com.
+            {p.image ? (
+              <span className="imagen-cargando relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-950">
+                {/* eslint-disable-next-line @next/next/no-img-element -- se sirve tal cual para que los GIF sigan animados */}
+                <img
+                  src={urlImagen(p.image.id)}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+              </span>
+            ) : (
+              <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-neutral-800/60 text-xl text-neutral-600" aria-hidden>
+                ✎
+              </span>
+            )}
+            <span className="min-w-0">
+              <span className="block truncate font-medium text-marca-crema transition-colors group-hover:text-marca-naranja">{p.title}</span>
+              <span className="text-sm text-neutral-500">
+                {p.createdAt.toLocaleDateString("es-CO", { timeZone: "America/Bogota" })} · {p._count.comments}{" "}
+                {p._count.comments === 1 ? "comentario" : "comentarios"}
+              </span>
             </span>
           </Link>
         ))}

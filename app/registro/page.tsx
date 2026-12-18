@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import BotonVolver from "@/components/BotonVolver";
 
 export default function Registro() {
   const [error, setError] = useState("");
@@ -53,6 +54,7 @@ export default function Registro() {
 
   return (
     <main className="panel card animar-entrada sm:p-8">
+      <BotonVolver className="mb-4" />
       <h1 className="mb-5 text-2xl font-bold text-marca-crema">Crear cuenta</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <input name="name" placeholder="Nombre" required

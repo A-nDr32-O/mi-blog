@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { urlImagen } from "@/lib/imagenes";
+import VisorImagen from "@/components/VisorImagen";
+import BotonVolver from "@/components/BotonVolver";
 import { getUsuario } from "@/lib/session";
 import {
   borrarPost,
@@ -69,9 +71,7 @@ export default async function VerPost({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/" className="group inline-flex items-center gap-1 text-sm text-neutral-400 transition-colors hover:text-marca-verde">
-        <span className="transition-transform group-hover:-translate-x-1">←</span> Volver
-      </Link>
+      <BotonVolver />
 
       <article className="card animar-entrada mt-4 sm:p-8">
       <h1 className="text-3xl font-bold tracking-tight text-marca-crema sm:text-4xl">{post.title}</h1>
@@ -85,14 +85,7 @@ export default async function VerPost({
       </p>
 
       {post.image && (
-        <figure className="mt-6 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950/60">
-          {/* eslint-disable-next-line @next/next/no-img-element -- se sirve tal cual para que los GIF sigan animados */}
-          <img
-            src={urlImagen(post.image.id)}
-            alt={`Imagen del post: ${post.title}`}
-            className="mx-auto max-h-[32rem] w-auto object-contain"
-          />
-        </figure>
+        <VisorImagen src={urlImagen(post.image.id)} alt={`Imagen del post: ${post.title}`} />
       )}
 
       <p className="mt-6 whitespace-pre-wrap text-[1.05rem] leading-relaxed text-neutral-200">{post.content}</p>
