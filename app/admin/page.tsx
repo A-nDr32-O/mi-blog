@@ -62,7 +62,7 @@ export default async function Admin() {
           <p className="text-gray-400 text-sm">No hay denuncias pendientes.</p>
         )}
         {denuncias.map((d) => (
-          <div key={d.id} className="card mb-2 !p-4 text-sm">
+          <div key={d.id} className="card mb-2 p-4! text-sm">
             <p>
               <Link href={`/posts/${d.post.id}`} className="underline font-semibold">
                 {d.post.title}

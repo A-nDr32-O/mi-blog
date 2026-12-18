@@ -37,7 +37,7 @@ export default function FiltrosPosts({
 
   return (
     <section className="animar-entrada mb-6" style={{ "--i": 1 } as CSSProperties}>
-      <form action="/" method="get" role="search" className="card grid gap-3 !p-4 sm:grid-cols-[1fr_1fr_auto_auto_auto] sm:items-end">
+      <form action="/" method="get" role="search" className="card grid gap-3 p-4! sm:grid-cols-[1fr_1fr_auto_auto_auto] sm:items-end">
         <label className="flex flex-col gap-1 text-xs text-neutral-400">
           Título
           <input

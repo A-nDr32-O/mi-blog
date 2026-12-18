@@ -91,7 +91,7 @@ export default async function Perfil({
           <Link
             key={p.id}
             href={`/posts/${p.id}`}
-            className="card card-interactiva animar-entrada group flex items-center gap-4 !p-3"
+            className="card card-interactiva animar-entrada group flex items-center gap-4 p-3!"
             style={{ "--i": Math.min(i + 1, 12) } as React.CSSProperties}
           >
             {p.image ? (

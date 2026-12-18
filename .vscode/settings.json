@@ -1,0 +1,6 @@
+{
+  // Que VS Code lea los .css con el lenguaje de Tailwind (entiende @theme, @apply...)
+  "files.associations": {
+    "*.css": "tailwindcss"
+  }
+}

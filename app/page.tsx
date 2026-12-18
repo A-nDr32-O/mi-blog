@@ -130,7 +130,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
             style={{ "--i": Math.min(i + 3, 12) } as CSSProperties}
           >
             {p.image && (
-              <div className="imagen-cargando relative -mx-5 -mt-5 mb-4 aspect-[16/9] overflow-hidden bg-neutral-950">
+              <div className="imagen-cargando relative -mx-5 -mt-5 mb-4 aspect-video overflow-hidden bg-neutral-950">
                 {/* eslint-disable-next-line @next/next/no-img-element -- se sirve tal cual para que los GIF sigan animados */}
                 <img
                   src={urlImagen(p.image.id)}
@@ -140,7 +140,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
                 {/* Funde la imagen con la tarjeta */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-neutral-900/90 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-neutral-900/90 to-transparent" />
               </div>
             )}
             <Link
@@ -154,7 +154,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Par
                 Por{" "}
                 <Link
                   href={`/usuarios/${p.author.id}`}
-                  className="relative z-[1] font-medium text-neutral-200 hover:text-marca-verde hover:underline"
+                  className="relative z-1 font-medium text-neutral-200 hover:text-marca-verde hover:underline"
                 >
                   {p.author.name}
                 </Link>

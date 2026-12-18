@@ -56,11 +56,11 @@ export default function SelectorImagen({ imagenActual }: { imagenActual?: string
         <div className="animar-entrada group relative overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950/60">
           {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:) */}
           <img src={mostrar} alt="Vista previa" className="mx-auto max-h-80 w-auto object-contain" />
-          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/80 to-transparent p-3 text-xs">
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-linear-to-t from-black/80 to-transparent p-3 text-xs">
             <span className="truncate text-neutral-200">{nombre || "Imagen actual"}</span>
             <button
               type="button"
-              className="btn-danger shrink-0 bg-black/40 !py-1"
+              className="btn-danger shrink-0 bg-black/40 py-1!"
               onClick={() => (vistaPrevia ? limpiarSeleccion() : setQuitarActual(true))}
             >
               Quitar
