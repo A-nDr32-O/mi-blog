@@ -1,70 +1,106 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getUsuario } from "@/lib/session";
-import { borrarPost, denunciarPost } from "@/app/actions";
+import {
+  borrarPost,
+  denunciarPost,
+  crearComentario,
+  borrarComentario,
+} from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
-const MENSAJES: Record<string, string> = {
+const MENSAJES_DENUNCIA: Record<string, string> = {
   ok: "Gracias, recibimos tu denuncia.",
   invalida: "Escribe un motivo de entre 3 y 300 caracteres.",
   limite: "Llegaste al máximo de denuncias de hoy.",
 };
+
+const MENSAJES_COMENTARIO: Record<string, string> = {
+  invalido: "El comentario debe tener entre 1 y 1000 caracteres.",
+  limite: "Comentaste demasiado en poco tiempo. Inténtalo más tarde.",
+};
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const post = await prisma.post.findUnique({
+    where: { id },
+    select: { title: true },
+  });
+  return { title: post?.title ?? "Post no encontrado" };
+}
 
 export default async function VerPost({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ denuncia?: string }>;
+  searchParams: Promise<{ denuncia?: string; comentario?: string }>;
 }) {
   const { id } = await params;
-  const { denuncia } = await searchParams;
+  const { denuncia, comentario } = await searchParams;
 
   const post = await prisma.post.findUnique({
     where: { id },
-    include: { author: { select: { name: true } } },
+    include: { author: { select: { id: true, name: true } } },
   });
   if (!post) notFound();
+
+  const comentarios = await prisma.comment.findMany({
+    where: { postId: id },
+    orderBy: { createdAt: "asc" },
+    include: { author: { select: { id: true, name: true } } },
+  });
 
   const usuario = await getUsuario();
   const esDueno = usuario?.id === post.authorId;
   const puedeBorrar = esDueno || usuario?.esAdmin;
 
   return (
-    <main className="max-w-2xl mx-auto p-8">
-      <Link href="/" className="text-sm underline">← Volver</Link>
+    <main className="mx-auto max-w-3xl px-4 py-8">
+      <Link href="/" className="text-sm text-neutral-400 hover:text-white">
+        ← Volver
+      </Link>
 
-      <h1 className="text-3xl font-bold mt-4">{post.title}</h1>
-      <p className="text-sm text-gray-400 mt-1">
-        Por {post.author.name} · {post.createdAt.toLocaleDateString("es-CO")}
+      <h1 className="mt-4 text-3xl font-bold">{post.title}</h1>
+      <p className="mt-1 text-sm text-neutral-400">
+        Por{" "}
+        <Link href={`/usuarios/${post.author.id}`} className="hover:text-white hover:underline">
+          {post.author.name}
+        </Link>{" "}
+        · {post.createdAt.toLocaleDateString("es-CO")}
       </p>
 
-      <p className="mt-6 whitespace-pre-wrap">{post.content}</p>
+      <p className="mt-6 whitespace-pre-wrap leading-relaxed">{post.content}</p>
 
       {puedeBorrar && (
-        <div className="mt-8 flex gap-4">
+        <div className="mt-8 flex gap-3">
           {esDueno && (
-            <Link href={`/posts/${post.id}/editar`} className="underline">
+            <Link href={`/posts/${post.id}/editar`} className="btn-secondary">
               Editar
             </Link>
           )}
           <form action={borrarPost.bind(null, post.id)}>
-            <button className="underline text-red-500">
+            <button className="btn-danger">
               Borrar{!esDueno && " (moderador)"}
             </button>
           </form>
         </div>
       )}
 
-      {denuncia && MENSAJES[denuncia] && (
-        <p className="mt-6 text-sm text-gray-300">{MENSAJES[denuncia]}</p>
+      {denuncia && MENSAJES_DENUNCIA[denuncia] && (
+        <p className="mt-6 text-sm text-neutral-300">{MENSAJES_DENUNCIA[denuncia]}</p>
       )}
 
       {usuario && !esDueno && (
-        <details className="mt-8 text-sm">
-          <summary className="cursor-pointer text-gray-400">
+        <details className="mt-6 text-sm">
+          <summary className="cursor-pointer text-neutral-400">
             Denunciar este post
           </summary>
           <form
@@ -78,14 +114,78 @@ export default async function VerPost({
               maxLength={300}
               rows={3}
               placeholder="¿Qué problema tiene este post?"
-              className="border rounded p-2 bg-transparent"
+              className="input"
             />
-            <button className="bg-red-600 text-white rounded p-2">
-              Enviar denuncia
-            </button>
+            <button className="btn-danger self-start">Enviar denuncia</button>
           </form>
         </details>
       )}
+
+      <section id="comentarios" className="mt-12 border-t border-neutral-800 pt-8">
+        <h2 className="mb-4 text-lg font-semibold">
+          Comentarios ({comentarios.length})
+        </h2>
+
+        {comentario && MENSAJES_COMENTARIO[comentario] && (
+          <p className="mb-3 text-sm text-red-400">{MENSAJES_COMENTARIO[comentario]}</p>
+        )}
+
+        {comentarios.length === 0 && (
+          <p className="text-sm text-neutral-500">Sé el primero en comentar.</p>
+        )}
+
+        <div className="flex flex-col gap-3">
+          {comentarios.map((c) => {
+            const puedeBorrarComentario =
+              usuario &&
+              (usuario.esAdmin ||
+                c.authorId === usuario.id ||
+                post.authorId === usuario.id);
+            return (
+              <div key={c.id} className="rounded-lg border border-neutral-800 p-4">
+                <p className="text-sm text-neutral-400">
+                  <Link
+                    href={`/usuarios/${c.author.id}`}
+                    className="font-medium text-neutral-200 hover:underline"
+                  >
+                    {c.author.name}
+                  </Link>{" "}
+                  · {c.createdAt.toLocaleDateString("es-CO")}
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm">{c.content}</p>
+                {puedeBorrarComentario && (
+                  <form action={borrarComentario.bind(null, c.id)} className="mt-2">
+                    <button className="text-xs text-red-400 hover:underline">
+                      Borrar
+                    </button>
+                  </form>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {usuario ? (
+          <form
+            action={crearComentario.bind(null, post.id)}
+            className="mt-5 flex flex-col gap-2"
+          >
+            <textarea
+              name="content"
+              required
+              maxLength={1000}
+              rows={3}
+              placeholder="Escribe un comentario..."
+              className="input"
+            />
+            <button className="btn self-start">Comentar</button>
+          </form>
+        ) : (
+          <p className="mt-5 text-sm text-neutral-400">
+            <Link href="/login" className="link">Inicia sesión</Link> para comentar.
+          </p>
+        )}
+      </section>
     </main>
   );
 }

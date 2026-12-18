@@ -32,8 +32,8 @@ export default function OlvideContrasena() {
       ) : (
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
           <input name="email" type="email" placeholder="Tu correo" required
-            className="border rounded p-2 bg-transparent" />
-          <button className="bg-blue-600 text-white rounded p-2">Enviar enlace</button>
+            className="input" />
+          <button className="btn">Enviar enlace</button>
         </form>
       )}
 

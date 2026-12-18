@@ -18,6 +18,8 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   banned        Boolean   @default(false)
+  bio           String?
+  comments      Comment[]
   reports       Report[]
   sessions      Session[]
   accounts      Account[]
@@ -36,6 +38,7 @@ model Post {
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId  String
   reports   Report[]
+  comments  Comment[]
 }
 
 model Session {
@@ -107,4 +110,16 @@ model Report {
 
   @@unique([postId, reporterId])
   @@index([status])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId    String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+
+  @@index([postId, createdAt])
 }

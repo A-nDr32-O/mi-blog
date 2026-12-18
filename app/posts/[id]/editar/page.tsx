@@ -24,11 +24,11 @@ export default async function EditarPost({
       <h1 className="text-2xl font-bold mb-4">Editar post</h1>
       <form action={editarPost.bind(null, post.id)} className="flex flex-col gap-3">
         <input name="title" defaultValue={post.title} required maxLength={120}
-          className="border rounded p-2 bg-transparent" />
+          className="input" />
         <textarea name="content" defaultValue={post.content} required
           maxLength={10000} rows={10}
-          className="border rounded p-2 bg-transparent" />
-        <button className="bg-blue-600 text-white rounded p-2">Guardar cambios</button>
+          className="input" />
+        <button className="btn">Guardar cambios</button>
       </form>
     </main>
   );

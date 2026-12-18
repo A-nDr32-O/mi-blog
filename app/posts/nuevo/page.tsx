@@ -24,11 +24,11 @@ export default async function NuevoPost({
 
       <form action={crearPost} className="flex flex-col gap-3">
         <input name="title" placeholder="Título" required maxLength={120}
-          className="border rounded p-2 bg-transparent" />
+          className="input" />
         <textarea name="content" placeholder="Escribe algo..." required
           maxLength={10000} rows={10}
-          className="border rounded p-2 bg-transparent" />
-        <button className="bg-blue-600 text-white rounded p-2">Publicar</button>
+          className="input" />
+        <button className="btn">Publicar</button>
       </form>
     </main>
   );

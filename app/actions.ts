@@ -16,6 +16,7 @@ function leerCampos(formData: FormData) {
 
 const MAX_POSTS_POR_HORA = 5;
 const MAX_POSTS_POR_DIA = 20;
+const MAX_COMENTARIOS_POR_HORA = 10;
 
 export async function crearPost(formData: FormData) {
   const session = await getSession();
@@ -113,4 +114,83 @@ export async function denunciarPost(postId: string, formData: FormData) {
   });
 
   redirect(`/posts/${postId}?denuncia=ok`);
+}
+
+export async function crearComentario(postId: string, formData: FormData) {
+  const usuario = await getUsuario();
+  if (!usuario) redirect("/login");
+
+  const content = String(formData.get("content") ?? "").trim();
+  if (content.length < 1 || content.length > 1000) {
+    redirect(`/posts/${postId}?comentario=invalido#comentarios`);
+  }
+
+  const ultimaHora = await prisma.comment.count({
+    where: {
+      authorId: usuario.id,
+      createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
+    },
+  });
+  if (ultimaHora >= MAX_COMENTARIOS_POR_HORA) {
+    redirect(`/posts/${postId}?comentario=limite#comentarios`);
+  }
+
+  const post = await prisma.post.findUnique({
+    where: { id: postId },
+    select: { id: true },
+  });
+  if (!post) redirect("/");
+
+  await prisma.comment.create({
+    data: { content, postId, authorId: usuario.id },
+  });
+
+  revalidatePath(`/posts/${postId}`);
+  redirect(`/posts/${postId}#comentarios`);
+}
+
+export async function borrarComentario(comentarioId: string) {
+  const usuario = await getUsuario();
+  if (!usuario) redirect("/login");
+
+  const comentario = await prisma.comment.findUnique({
+    where: { id: comentarioId },
+    select: {
+      postId: true,
+      authorId: true,
+      post: { select: { authorId: true } },
+    },
+  });
+  if (!comentario) redirect("/");
+
+  // Puede borrarlo: su autor, el dueño del post o un admin
+  const puede =
+    usuario.esAdmin ||
+    comentario.authorId === usuario.id ||
+    comentario.post.authorId === usuario.id;
+  if (!puede) redirect(`/posts/${comentario.postId}`);
+
+  await prisma.comment.deleteMany({ where: { id: comentarioId } });
+
+  revalidatePath(`/posts/${comentario.postId}`);
+  redirect(`/posts/${comentario.postId}#comentarios`);
+}
+
+export async function actualizarPerfil(formData: FormData) {
+  const usuario = await getUsuario();
+  if (!usuario) redirect("/login");
+
+  const name = String(formData.get("name") ?? "").trim();
+  const bio = String(formData.get("bio") ?? "").trim();
+  if (name.length < 2 || name.length > 50 || bio.length > 300) {
+    redirect("/perfil?error=invalido");
+  }
+
+  await prisma.user.update({
+    where: { id: usuario.id },
+    data: { name, bio: bio || null },
+  });
+
+  revalidatePath("/");
+  redirect(`/usuarios/${usuario.id}`);
 }

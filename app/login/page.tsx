@@ -42,10 +42,10 @@ export default function Login() {
       <h1 className="text-2xl font-bold mb-4">Iniciar sesión</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <input name="email" type="email" placeholder="Correo" required
-          className="border rounded p-2 bg-transparent" />
+          className="input" />
         <input name="password" type="password" placeholder="Contraseña" required
-          className="border rounded p-2 bg-transparent" />
-        <button className="bg-blue-600 text-white rounded p-2">Entrar</button>
+          className="input" />
+        <button className="btn">Entrar</button>
         <Link href="/olvide-contrasena" className="text-sm underline">
           Olvidé mi contraseña
         </Link>
