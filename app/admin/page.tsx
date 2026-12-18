@@ -50,9 +50,9 @@ export default async function Admin() {
   ]);
 
   return (
-    <main className="max-w-4xl mx-auto p-8">
-      <Link href="/" className="text-sm underline">← Volver al inicio</Link>
-      <h1 className="text-3xl font-bold mt-4 mb-8">Panel de administración</h1>
+    <main className="animar-entrada mx-auto max-w-4xl px-4 py-8">
+      <Link href="/" className="link text-sm">← Volver al inicio</Link>
+      <h1 className="mt-4 mb-8 text-3xl font-bold text-marca-crema">Panel de <span className="texto-marca">administración</span></h1>
 
       <section className="mb-10">
         <h2 className="text-xl font-semibold mb-3">
@@ -62,7 +62,7 @@ export default async function Admin() {
           <p className="text-gray-400 text-sm">No hay denuncias pendientes.</p>
         )}
         {denuncias.map((d) => (
-          <div key={d.id} className="border border-gray-700 rounded p-3 mb-2 text-sm">
+          <div key={d.id} className="card mb-2 !p-4 text-sm">
             <p>
               <Link href={`/posts/${d.post.id}`} className="underline font-semibold">
                 {d.post.title}
@@ -109,7 +109,7 @@ export default async function Admin() {
           <div key={u.id} className="flex items-center justify-between border-b border-gray-800 py-2 text-sm">
             <span>
               {u.name} <span className="text-gray-400">· {u.email} · {u._count.posts} posts</span>
-              {u.role === "ADMIN" && <span className="ml-2 text-blue-400">admin</span>}
+              {u.role === "ADMIN" && <span className="insignia ml-2">admin</span>}
               {u.banned && <span className="ml-2 text-red-500">bloqueado</span>}
             </span>
             {u.role !== "ADMIN" && u.id !== yo.id && (

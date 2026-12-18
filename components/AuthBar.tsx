@@ -9,13 +9,13 @@ export default function AuthBar({ esAdmin = false }: { esAdmin?: boolean }) {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
-    return <span className="text-sm text-neutral-500">...</span>;
+    return <span className="inline-block h-8 w-24 animate-pulse rounded-lg bg-neutral-800/70" aria-label="Cargando" />;
   }
 
   if (!session) {
     return (
       <nav className="flex items-center gap-3 text-sm">
-        <Link href="/login" className="text-neutral-300 hover:text-white">
+        <Link href="/login" className="nav-link">
           Iniciar sesión
         </Link>
         <Link href="/registro" className="btn">Registrarme</Link>
@@ -27,13 +27,13 @@ export default function AuthBar({ esAdmin = false }: { esAdmin?: boolean }) {
     <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm">
       <Link href="/posts/nuevo" className="btn">Nuevo post</Link>
       {esAdmin && (
-        <Link href="/admin" className="text-neutral-300 hover:text-white">
+        <Link href="/admin" className="nav-link">
           Admin
         </Link>
       )}
       <Link
         href={`/usuarios/${session.user.id}`}
-        className="text-neutral-300 hover:text-white"
+        className="nav-link"
       >
         {session.user.name}
       </Link>

@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { crearPost } from "@/app/actions";
+import { ERRORES_POST } from "@/lib/mensajes";
+import SelectorImagen from "@/components/SelectorImagen";
+import BotonEnviar from "@/components/BotonEnviar";
 
 export default async function NuevoPost({
   searchParams,
@@ -13,13 +16,11 @@ export default async function NuevoPost({
   const { error } = await searchParams;
 
   return (
-    <main className="max-w-2xl mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Nuevo post</h1>
+    <main className="animar-entrada mx-auto max-w-2xl px-4 py-8">
+      <h1 className="mb-5 text-2xl font-bold text-marca-crema">Nuevo post</h1>
 
-      {error === "limite" && (
-        <p className="text-red-500 text-sm mb-3">
-          Publicaste demasiados posts en poco tiempo. Intenta de nuevo más tarde.
-        </p>
+      {error && ERRORES_POST[error] && (
+        <p className="mb-3 text-sm text-red-400">{ERRORES_POST[error]}</p>
       )}
 
       <form action={crearPost} className="flex flex-col gap-3">
@@ -28,7 +29,8 @@ export default async function NuevoPost({
         <textarea name="content" placeholder="Escribe algo..." required
           maxLength={10000} rows={10}
           className="input" />
-        <button className="btn">Publicar</button>
+        <SelectorImagen />
+        <BotonEnviar texto="Publicar" textoEnviando="Publicando…" />
       </form>
     </main>
   );

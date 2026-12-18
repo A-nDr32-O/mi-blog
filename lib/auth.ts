@@ -1,10 +1,51 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
+import { APIError } from "better-auth/api";
 import prisma from "@/lib/prisma";
 import { enviarCorreo } from "@/lib/email";
 
+// Misma regla que en actualizarPerfil (app/actions.ts)
+function validarNombre(name: unknown) {
+  if (name === undefined) return;
+  const limpio = String(name).trim();
+  if (limpio.length < 2 || limpio.length > 50) {
+    throw new APIError("BAD_REQUEST", {
+      message: "El nombre debe tener entre 2 y 50 caracteres.",
+      code: "INVALID_NAME",
+    });
+  }
+}
+
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => validarNombre(user.name),
+      },
+      update: {
+        before: async (user) => validarNombre(user.name),
+      },
+    },
+    session: {
+      create: {
+        // Un usuario bloqueado no puede abrir sesión (login, verificación de correo, etc.)
+        before: async (session) => {
+          const usuario = await prisma.user.findUnique({
+            where: { id: session.userId },
+            select: { banned: true },
+          });
+          if (usuario?.banned) {
+            throw new APIError("FORBIDDEN", {
+              message: "Tu cuenta está bloqueada.",
+              code: "USER_BANNED",
+            });
+          }
+        },
+      },
+    },
+  },
 
   emailAndPassword: {
     enabled: true,

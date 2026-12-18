@@ -1,7 +1,9 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import prisma from "@/lib/prisma";
+import { urlImagen } from "@/lib/imagenes";
 import { getUsuario } from "@/lib/session";
 import {
   borrarPost,
@@ -48,7 +50,10 @@ export default async function VerPost({
 
   const post = await prisma.post.findUnique({
     where: { id },
-    include: { author: { select: { id: true, name: true } } },
+    include: {
+      author: { select: { id: true, name: true } },
+      image: { select: { id: true } },
+    },
   });
   if (!post) notFound();
 
@@ -64,20 +69,34 @@ export default async function VerPost({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <Link href="/" className="text-sm text-neutral-400 hover:text-white">
-        ← Volver
+      <Link href="/" className="group inline-flex items-center gap-1 text-sm text-neutral-400 transition-colors hover:text-marca-verde">
+        <span className="transition-transform group-hover:-translate-x-1">←</span> Volver
       </Link>
 
-      <h1 className="mt-4 text-3xl font-bold">{post.title}</h1>
-      <p className="mt-1 text-sm text-neutral-400">
+      <article className="card animar-entrada mt-4 sm:p-8">
+      <h1 className="text-3xl font-bold tracking-tight text-marca-crema sm:text-4xl">{post.title}</h1>
+      <div className="linea-marca mt-4 w-24 opacity-70" />
+      <p className="mt-3 text-sm text-neutral-400">
         Por{" "}
-        <Link href={`/usuarios/${post.author.id}`} className="hover:text-white hover:underline">
+        <Link href={`/usuarios/${post.author.id}`} className="font-medium text-neutral-200 hover:text-marca-verde hover:underline">
           {post.author.name}
         </Link>{" "}
         · {post.createdAt.toLocaleDateString("es-CO")}
       </p>
 
-      <p className="mt-6 whitespace-pre-wrap leading-relaxed">{post.content}</p>
+      {post.image && (
+        <figure className="mt-6 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950/60">
+          {/* eslint-disable-next-line @next/next/no-img-element -- se sirve tal cual para que los GIF sigan animados */}
+          <img
+            src={urlImagen(post.image.id)}
+            alt={`Imagen del post: ${post.title}`}
+            className="mx-auto max-h-[32rem] w-auto object-contain"
+          />
+        </figure>
+      )}
+
+      <p className="mt-6 whitespace-pre-wrap text-[1.05rem] leading-relaxed text-neutral-200">{post.content}</p>
+      </article>
 
       {puedeBorrar && (
         <div className="mt-8 flex gap-3">
@@ -121,9 +140,9 @@ export default async function VerPost({
         </details>
       )}
 
-      <section id="comentarios" className="mt-12 border-t border-neutral-800 pt-8">
-        <h2 className="mb-4 text-lg font-semibold">
-          Comentarios ({comentarios.length})
+      <section id="comentarios" className="animar-entrada mt-12" style={{ "--i": 2 } as CSSProperties}>
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold text-marca-crema">
+          Comentarios <span className="insignia">{comentarios.length}</span>
         </h2>
 
         {comentario && MENSAJES_COMENTARIO[comentario] && (
@@ -135,14 +154,18 @@ export default async function VerPost({
         )}
 
         <div className="flex flex-col gap-3">
-          {comentarios.map((c) => {
+          {comentarios.map((c, i) => {
             const puedeBorrarComentario =
               usuario &&
               (usuario.esAdmin ||
                 c.authorId === usuario.id ||
                 post.authorId === usuario.id);
             return (
-              <div key={c.id} className="rounded-lg border border-neutral-800 p-4">
+              <div
+                key={c.id}
+                className="animar-entrada rounded-lg border border-neutral-800 border-l-2 border-l-marca-verde-osc bg-neutral-900/40 p-4 transition-colors hover:border-l-marca-naranja"
+                style={{ "--i": Math.min(i + 3, 12) } as CSSProperties}
+              >
                 <p className="text-sm text-neutral-400">
                   <Link
                     href={`/usuarios/${c.author.id}`}

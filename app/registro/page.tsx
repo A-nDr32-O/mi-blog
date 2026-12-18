@@ -35,8 +35,8 @@ export default function Registro() {
 
   if (correoEnviado) {
     return (
-      <main className="max-w-md mx-auto p-8">
-        <h1 className="text-2xl font-bold mb-4">Revisa tu correo</h1>
+      <main className="panel card animar-entrada sm:p-8">
+        <h1 className="mb-5 text-2xl font-bold text-marca-crema">Revisa tu correo</h1>
         <p>
           Te enviamos un enlace de activación a <strong>{correoEnviado}</strong>.
           Ábrelo para terminar el registro.
@@ -44,7 +44,7 @@ export default function Registro() {
         <p className="text-gray-400 text-sm mt-3">
           Si no lo ves en unos minutos, mira también la carpeta de spam.
         </p>
-        <Link href="/" className="underline text-sm mt-6 inline-block">
+        <Link href="/" className="link text-sm mt-6 inline-block">
           Volver al inicio
         </Link>
       </main>
@@ -52,11 +52,11 @@ export default function Registro() {
   }
 
   return (
-    <main className="max-w-md mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Crear cuenta</h1>
+    <main className="panel card animar-entrada sm:p-8">
+      <h1 className="mb-5 text-2xl font-bold text-marca-crema">Crear cuenta</h1>
       <form onSubmit={onSubmit} className="flex flex-col gap-3">
         <input name="name" placeholder="Nombre" required
-          className="input" />
+          minLength={2} maxLength={50} className="input" />
         <input name="email" type="email" placeholder="Correo" required
           className="input" />
         <input name="password" type="password" placeholder="Contraseña (mín. 8 caracteres)"

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getSession, getUsuario } from "@/lib/session";
+import { leerImagen } from "@/lib/imagenes";
 
 function leerCampos(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
@@ -23,7 +24,10 @@ export async function crearPost(formData: FormData) {
   if (!session) redirect("/login");
 
   const { title, content, valido } = leerCampos(formData);
-  if (!valido) return;
+  if (!valido) redirect("/posts/nuevo?error=campos");
+
+  const imagen = await leerImagen(formData);
+  if (imagen.tipo === "error") redirect(`/posts/nuevo?error=${imagen.codigo}`);
 
   const ahora = Date.now();
   const [ultimaHora, ultimoDia] = await Promise.all([
@@ -46,7 +50,16 @@ export async function crearPost(formData: FormData) {
   }
 
   const post = await prisma.post.create({
-    data: { title, content, authorId: session.user.id },
+    data: {
+      title,
+      content,
+      authorId: session.user.id,
+      ...(imagen.tipo === "ok" && {
+        image: {
+          create: { data: imagen.data, mimeType: imagen.mimeType, size: imagen.size },
+        },
+      }),
+    },
   });
 
   revalidatePath("/");
@@ -58,13 +71,31 @@ export async function editarPost(id: string, formData: FormData) {
   if (!session) redirect("/login");
 
   const { title, content, valido } = leerCampos(formData);
-  if (!valido) return;
+  if (!valido) redirect(`/posts/${id}/editar?error=campos`);
+
+  const imagen = await leerImagen(formData);
+  if (imagen.tipo === "error") redirect(`/posts/${id}/editar?error=${imagen.codigo}`);
+  const quitarImagen = formData.get("quitarImagen") === "1";
 
   // "authorId" en el where: solo se edita si el post es del usuario
-  await prisma.post.updateMany({
+  const { count } = await prisma.post.updateMany({
     where: { id, authorId: session.user.id },
     data: { title, content },
   });
+  if (count === 0) redirect(`/posts/${id}`);
+
+  if (imagen.tipo === "ok") {
+    // Borrar y crear (en vez de actualizar) para que cambie el id y la URL,
+    // y así el navegador no muestre la imagen vieja de su caché
+    await prisma.$transaction([
+      prisma.postImage.deleteMany({ where: { postId: id } }),
+      prisma.postImage.create({
+        data: { postId: id, data: imagen.data, mimeType: imagen.mimeType, size: imagen.size },
+      }),
+    ]);
+  } else if (quitarImagen) {
+    await prisma.postImage.deleteMany({ where: { postId: id } });
+  }
 
   revalidatePath("/");
   revalidatePath(`/posts/${id}`);

@@ -31,11 +31,13 @@ export async function bloquearUsuario(userId: string) {
   if (userId === admin.id) return;
 
   // Los administradores no se pueden bloquear
-  await prisma.user.updateMany({
+  const { count } = await prisma.user.updateMany({
     where: { id: userId, role: { not: "ADMIN" } },
     data: { banned: true },
   });
-  // Cerrar sus sesiones abiertas
+  if (count === 0) return;
+
+  // Cerrar sus sesiones abiertas (solo si de verdad se bloqueó)
   await prisma.session.deleteMany({ where: { userId } });
   revalidatePath("/admin");
 }

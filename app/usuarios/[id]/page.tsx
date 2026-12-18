@@ -55,12 +55,12 @@ export default async function Perfil({
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8">
-      <div className="card flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xl font-bold">
+      <div className="card animar-entrada flex items-start gap-4">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full avatar-marca text-xl font-bold">
           {perfil.name.charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold">{perfil.name}</h1>
+          <h1 className="text-2xl font-bold text-marca-crema">{perfil.name}</h1>
           <p className="text-sm text-neutral-400">
             Miembro desde {perfil.createdAt.toLocaleDateString("es-CO")} ·{" "}
             {perfil.posts.length} {perfil.posts.length === 1 ? "post" : "posts"} ·{" "}
@@ -78,16 +78,17 @@ export default async function Perfil({
         </div>
       </div>
 
-      <h2 className="mb-3 mt-8 text-lg font-semibold">Posts</h2>
+      <h2 className="mb-3 mt-8 text-sm font-semibold uppercase tracking-widest text-marca-verde">Posts</h2>
       {perfil.posts.length === 0 && (
         <p className="text-sm text-neutral-500">Todavía no ha publicado nada.</p>
       )}
       <div className="flex flex-col gap-2">
-        {perfil.posts.map((p) => (
+        {perfil.posts.map((p, i) => (
           <Link
             key={p.id}
             href={`/posts/${p.id}`}
-            className="card !py-3 transition-colors hover:border-neutral-700"
+            className="card card-interactiva animar-entrada !py-3"
+            style={{ "--i": Math.min(i + 1, 12) } as React.CSSProperties}
           >
             <span className="font-medium">{p.title}</span>
             <span className="ml-2 text-sm text-neutral-500">

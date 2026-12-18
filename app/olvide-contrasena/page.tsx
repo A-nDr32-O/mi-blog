@@ -21,8 +21,8 @@ export default function OlvideContrasena() {
   }
 
   return (
-    <main className="max-w-md mx-auto p-8">
-      <h1 className="text-2xl font-bold mb-4">Recuperar contraseña</h1>
+    <main className="panel card animar-entrada sm:p-8">
+      <h1 className="mb-5 text-2xl font-bold text-marca-crema">Recuperar contraseña</h1>
 
       {enviado ? (
         <p>
@@ -37,7 +37,7 @@ export default function OlvideContrasena() {
         </form>
       )}
 
-      <Link href="/login" className="text-sm underline mt-4 inline-block">
+      <Link href="/login" className="link text-sm mt-4 inline-block">
         Volver a iniciar sesión
       </Link>
     </main>
